@@ -6,7 +6,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 const root = path.resolve(__dirname, "..");
-const { resolveBinaryPath } = require("../binary");
+const { resolveBinaryPath, buildCompilerEnv } = require("../binary");
 const { registerCommands } = require("../commands");
 
 test("manifest, grammar, snippets and language configuration are valid JSON", () => {
@@ -56,6 +56,17 @@ test("resolveBinaryPath discovers ~/.local/bin/orkalio even on minimal macOS GUI
     }),
     "/opt/custom/bin/orkalio"
   );
+
+  const env = buildCompilerEnv(
+    { PATH: "/usr/bin:/bin" },
+    {
+      platform: "darwin",
+      homeDir: "/Users/dev",
+      dirExists: (p) => p === "/Users/dev/.bun/bin" || p === "/opt/homebrew/bin",
+    }
+  );
+  assert.ok(env.PATH.includes("/Users/dev/.bun/bin"));
+  assert.ok(env.PATH.includes("/opt/homebrew/bin"));
 });
 
 test("registerCommands wires every command declared in package.json", () => {
