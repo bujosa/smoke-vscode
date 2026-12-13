@@ -1,0 +1,106 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Aether",
+  "scopeName": "source.aether",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#keywords" },
+    { "include": "#ui_components" },
+    { "include": "#types" },
+    { "include": "#numbers" },
+    { "include": "#functions" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.aether", "match": "//.*$" },
+        { "name": "comment.block.aether", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.aether",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.aether", "match": "\\\\." },
+        {
+          "name": "meta.interpolation.aether",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.aether" } },
+          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.aether" } },
+          "patterns": [
+            { "include": "#keywords" },
+            { "include": "#numbers" },
+            { "include": "#functions" }
+          ]
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.declaration.aether",
+          "match": "\\b(import|from|as|extern|model|api|crud|page|theme|enum|service|view|route|test|fn|const|let|mut|state|derived|on_mount|on_live|on_channel|render|server|client|shared|effect)\\b"
+        },
+        {
+          "name": "storage.modifier.attribute.aether",
+          "match": "@(index|unique|ref|get|post|put|patch|delete|every|cron|rate_limit|cache|worker|retries)\\b"
+        },
+        {
+          "name": "keyword.control.aether",
+          "match": "\\b(if|else|match|for|in|while|break|continue|return|assert|uses|requires|ensures|where|bind|optimistic|spawn|select)\\b"
+        },
+        {
+          "name": "constant.language.aether",
+          "match": "\\b(true|false|None|Some|Ok|Err|ok|err)\\b"
+        },
+        {
+          "name": "variable.language.aether",
+          "match": "\\b(db|ui|net|fs|env|auth|time|math|physics|parallel|channel|rand|log|storage|device|json|http|realtime|ai|queue|email|crypto|print)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "support.type.primitive.aether",
+          "match": "\\b(String|Int|Float|Bool|Void|List|Option|Result|Map|Id|Action)\\b"
+        },
+        {
+          "name": "entity.name.type.aether",
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "ui_components": {
+      "patterns": [
+        {
+          "name": "support.class.ui.aether",
+          "match": "\\b(Accordion|Avatar|Badge|Banner|Button|Canvas|Card|Chart|Checkbox|Circle|CodeBlock|Column|Divider|EmptyState|FileUpload|Grid|Heading|Image|Input|Landscape|Line|Link|Modal|Motion|Page|Particles|Price|ProgressBar|Rect|Row|Scene|Select|Shader|Shape|Slot|Solid|SpecRow|Spinner|Splash|Split|Stat|Subheading|Table|Tabs|Text|Textarea)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.float.aether", "match": "\\b\\d+\\.\\d+\\b" },
+        { "name": "constant.numeric.integer.aether", "match": "\\b\\d+\\b" }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "entity.name.function.aether",
+          "match": "\\b([a-z_][A-Za-z0-9_]*)\\s*(?=\\()"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "name": "keyword.operator.aether", "match": "->|=>|==|!=|<=|>=|&&|\\|\\||\\+=|-=|\\*=|/=|\\?" }
+      ]
+    }
+  }
+}

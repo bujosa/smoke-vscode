@@ -1,0 +1,206 @@
+{
+  "name": "aether-lang",
+  "displayName": "Orkalio · Full-stack language",
+  "description": "Create, run, test, and verify Orkalio projects. Zero-dependency LSP diagnostics, completion, formatting, quick fixes, snippets, and syntax highlighting for .oki, .toco and .ae.",
+  "version": "1.5.0",
+  "publisher": "aether-lang",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bujosa/orkalio-vscode.git"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters",
+    "Snippets"
+  ],
+  "keywords": [
+    "orkalio",
+    "oki",
+    "aether",
+    "toco",
+    "full-stack",
+    "lsp",
+    "ai-agent"
+  ],
+  "activationEvents": [
+    "onLanguage:aether",
+    "onCommand:orkalio.newProject",
+    "onCommand:orkalio.doctor",
+    "workspaceContains:**/*.oki",
+    "workspaceContains:**/orkalio.json",
+    "workspaceContains:**/aether.json"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "aether",
+        "aliases": [
+          "Orkalio",
+          "orkalio",
+          "oki",
+          "Toco",
+          "toco",
+          "Aether",
+          "aether"
+        ],
+        "extensions": [
+          ".oki",
+          ".toco",
+          ".ae"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./orkalio.png",
+          "dark": "./orkalio.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "aether",
+        "scopeName": "source.aether",
+        "path": "./syntaxes/aether.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Orkalio",
+      "properties": {
+        "orkalio.binaryPath": {
+          "type": "string",
+          "default": "orkalio",
+          "scope": "machine",
+          "description": "Absolute path to the Orkalio compiler. Defaults to 'orkalio' on PATH or ~/.local/bin/orkalio."
+        },
+        "toco.binaryPath": {
+          "type": "string",
+          "default": "toco",
+          "scope": "machine",
+          "description": "Path to the Toco compiler. The default uses toco on PATH.",
+          "deprecationMessage": "For the new compiler set orkalio.binaryPath."
+        },
+        "aether.binaryPath": {
+          "type": "string",
+          "default": "aether",
+          "description": "Path to the `aether` compiler binary.",
+          "deprecationMessage": "For the new compiler set orkalio.binaryPath."
+        }
+      }
+    },
+    "snippets": [
+      {
+        "language": "aether",
+        "path": "./snippets.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "orkalio.newProject",
+        "category": "Orkalio",
+        "title": "New Project",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.generate",
+        "category": "Orkalio",
+        "title": "Generate Module",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.verify",
+        "category": "Orkalio",
+        "title": "Verify Project",
+        "icon": "$(check-all)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.runFile",
+        "category": "Orkalio",
+        "title": "Run Current File",
+        "icon": "$(play)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.devServer",
+        "category": "Orkalio",
+        "title": "Start Dev Server",
+        "icon": "$(radio-tower)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.runTests",
+        "category": "Orkalio",
+        "title": "Run Tests",
+        "icon": "$(beaker)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.fixFile",
+        "category": "Orkalio",
+        "title": "Auto-Fix Current File",
+        "icon": "$(wrench)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.doctor",
+        "category": "Orkalio",
+        "title": "Check Runtimes (Doctor)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.restartLsp",
+        "category": "Orkalio",
+        "title": "Restart Language Server",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.showOutput",
+        "category": "Orkalio",
+        "title": "Show Output",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "orkalio.menu",
+        "category": "Orkalio",
+        "title": "Quick Actions",
+        "enablement": "isWorkspaceTrusted"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "orkalio.runFile",
+          "when": "resourceLangId == aether && isWorkspaceTrusted",
+          "group": "navigation@1"
+        },
+        {
+          "command": "orkalio.runTests",
+          "when": "resourceLangId == aether && isWorkspaceTrusted",
+          "group": "navigation@2"
+        },
+        {
+          "command": "orkalio.verify",
+          "when": "resourceLangId == aether && isWorkspaceTrusted",
+          "group": "navigation@3"
+        }
+      ]
+    }
+  },
+  "icon": "orkalio.png",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Syntax and snippets are available. Project commands and the compiler require workspace trust.",
+      "restrictedConfigurations": [
+        "toco.binaryPath",
+        "aether.binaryPath",
+        "orkalio.binaryPath"
+      ]
+    }
+  }
+}
