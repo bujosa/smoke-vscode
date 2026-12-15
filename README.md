@@ -4,7 +4,7 @@ Zero-dependency language support and native LSP client for **Onza** (`.oz`, `.on
 
 Open any `.oz` or `.onza` file to get:
 - **Live LSP diagnostics & quick fixes** powered directly by `onza lsp`
-- **Hover types, go-to-definition, autocompletion, document outline & formatting**
+- **Hover types, go-to-definition, Find All References, workspace Rename, inline Inlay Type Hints, receiver dot-completion for `impl` methods, document outline & formatting**
 - **Editor toolbar buttons** (`Run Current File`, `Run Tests`, `Verify Project`)
 - **Status Bar menu** (`$(check) Onza`) with quick actions and live LSP health
 - **Rich TextMate syntax highlighting & snippets** (`model`, `get`, `view`, `fn`, `test`, `spawn`, `canvas`, `field`, `shader`, `particles`, `landscape`, `theme`, `simple`)
@@ -14,11 +14,11 @@ Open any `.oz` or `.onza` file to get:
 
 ### From VSIX
 ```bash
-code --install-extension onza-vscode-1.6.0.vsix --force
+code --install-extension onza-vscode-1.7.0.vsix --force
 # Cursor
-cursor --install-extension onza-vscode-1.6.0.vsix --force
+cursor --install-extension onza-vscode-1.7.0.vsix --force
 # Antigravity
-agy --install-extension onza-vscode-1.6.0.vsix --force
+agy --install-extension onza-vscode-1.7.0.vsix --force
 ```
 
 Or in the editor: **Extensions → `...` → Install from VSIX…**
