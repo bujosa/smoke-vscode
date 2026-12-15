@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Zero-dependency VS Code / Cursor .vsix packager for Orkalio (0 npm / 0 vsce required)
+# Zero-dependency VS Code / Cursor .vsix packager for Onza (0 npm / 0 vsce required)
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="$(node -p 'require(process.argv[1]).version' "$ROOT_DIR/package.json")"
-OUT_VSIX="${1:-$ROOT_DIR/orkalio-vscode-${VERSION}.vsix}"
+OUT_VSIX="${1:-$ROOT_DIR/onza-vscode-${VERSION}.vsix}"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
@@ -15,7 +15,7 @@ cp -R \
   "$ROOT_DIR/commands.js" \
   "$ROOT_DIR/binary.js" \
   "$ROOT_DIR/snippets.json" \
-  "$ROOT_DIR/orkalio.png" \
+  "$ROOT_DIR/onza.png" \
   "$ROOT_DIR/language-configuration.json" \
   "$ROOT_DIR/README.md" \
   "$ROOT_DIR/LICENSE" \
@@ -24,7 +24,7 @@ cp -R \
 
 cat > "$STAGE/[Content_Types].xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Types xmlns="http://schemas.microsoft.com/developer/vsx-schema/2006/content-types">
   <Default Extension=".png" ContentType="image/png" />
   <Default Extension=".json" ContentType="application/json" />
   <Default Extension=".js" ContentType="application/javascript" />
@@ -37,19 +37,19 @@ cat > "$STAGE/extension.vsixmanifest" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
   <Metadata>
-    <Identity Language="en-US" Id="aether-lang" Version="${VERSION}" Publisher="aether-lang" />
-    <DisplayName>Orkalio · Full-stack language</DisplayName>
-    <Description xml:space="preserve">Zero-dependency syntax highlighting, diagnostics, hover, go-to-definition, completion, document outline, formatting, and autofix for Orkalio (.oki, .toco, .ae).</Description>
-    <Categories>Programming Languages,Linters,Formatters,Snippets</Categories>
-    <Icon>extension/orkalio.png</Icon>
-    <Tags>orkalio,oki,toco,aether,ae,full-stack,ai-agent,lsp</Tags>
+    <Identity Language="en-US" Id="onza-lang" Version="${VERSION}" Publisher="onza-lang" />
+    <DisplayName>Onza · Full-stack language</DisplayName>
+    <Description xml:space="preserve">Zero-dependency syntax highlighting, diagnostics, hover, go-to-definition, completion, document outline, formatting, and autofix for Onza (.oz, .onza).</Description>
+    <Categories>Programming Languages,Linters,Formatters</Categories>
+    <Icon>extension/onza.png</Icon>
+    <Tags>onza,oz,full-stack,ai-agent,lsp</Tags>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Code" />
   </Installation>
   <Dependencies />
   <Assets>
-    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/orkalio.png" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/onza.png" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
   </Assets>

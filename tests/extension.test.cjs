@@ -20,19 +20,20 @@ test("manifest, grammar, snippets and language configuration are valid JSON", ()
   );
 
   assert.equal(pkg.main, "./extension.js");
-  assert.ok(pkg.contributes.languages[0].extensions.includes(".oki"));
+  assert.ok(pkg.contributes.languages[0].extensions.includes(".oz"));
+  assert.ok(pkg.contributes.languages[0].extensions.includes(".onza"));
   assert.ok(pkg.contributes.commands.length >= 10);
   assert.equal(grammar.scopeName, "source.aether");
   assert.ok(Object.keys(snippets).length >= 10);
   assert.equal(langCfg.comments.lineComment, "//");
 });
 
-test("resolveBinaryPath discovers ~/.local/bin/orkalio even on minimal macOS GUI PATH", () => {
+test("resolveBinaryPath discovers ~/.local/bin/onza even on minimal macOS GUI PATH", () => {
   const mockVscode = {
     workspace: {
       getConfiguration: (section) => ({
         inspect: () => undefined,
-        get: (_, fallback) => (section === "orkalio" ? "orkalio" : fallback),
+        get: (_, fallback) => (section === "onza" ? "onza" : fallback),
       }),
     },
   };
@@ -42,9 +43,9 @@ test("resolveBinaryPath discovers ~/.local/bin/orkalio even on minimal macOS GUI
       platform: "darwin",
       homeDir: "/Users/dev",
       env: { PATH: "/usr/bin:/bin" },
-      existsSync: (p) => p === "/Users/dev/.local/bin/orkalio",
+      existsSync: (p) => p === "/Users/dev/.local/bin/onza",
     }),
-    "/Users/dev/.local/bin/orkalio"
+    "/Users/dev/.local/bin/onza"
   );
 
   assert.equal(
@@ -52,9 +53,9 @@ test("resolveBinaryPath discovers ~/.local/bin/orkalio even on minimal macOS GUI
       platform: "darwin",
       homeDir: "/Users/dev",
       env: { PATH: "/opt/custom/bin:/usr/bin" },
-      existsSync: (p) => p === "/opt/custom/bin/orkalio",
+      existsSync: (p) => p === "/opt/custom/bin/onza",
     }),
-    "/opt/custom/bin/orkalio"
+    "/opt/custom/bin/onza"
   );
 
   const env = buildCompilerEnv(
@@ -85,7 +86,7 @@ test("registerCommands wires every command declared in package.json", () => {
     },
   };
 
-  registerCommands(vscode, { subscriptions: [] }, () => "orkalio");
+  registerCommands(vscode, { subscriptions: [] }, () => "onza");
 
   for (const cmd of pkg.contributes.commands) {
     assert.ok(registered.has(cmd.command), `Missing command registration for ${cmd.command}`);
@@ -93,7 +94,7 @@ test("registerCommands wires every command declared in package.json", () => {
 });
 
 test("pack-vsix.sh builds a valid installable VSIX archive", (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "orkalio-vsix-test-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "onza-vsix-test-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const out = path.join(dir, "test.vsix");
   execFileSync("bash", [path.join(root, "scripts", "pack-vsix.sh"), out], { cwd: root });
@@ -107,7 +108,7 @@ test("pack-vsix.sh builds a valid installable VSIX archive", (t) => {
     "extension/commands.js",
     "extension/binary.js",
     "extension/snippets.json",
-    "extension/orkalio.png",
+    "extension/onza.png",
     "extension/syntaxes/aether.tmLanguage.json",
   ]) {
     assert.ok(listing.includes(required), `VSIX missing ${required}`);
