@@ -1,4 +1,4 @@
-name: Onza VS Code Extension CI
+name: Smoke VS Code Extension CI
 
 on:
   push:
@@ -26,5 +26,5 @@ jobs:
       - name: Upload VSIX artifact
         uses: actions/upload-artifact@v4
         with:
-          name: onza-vscode-vsix
+          name: smoke-vscode-vsix
           path: "*.vsix"

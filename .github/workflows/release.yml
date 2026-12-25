@@ -1,4 +1,4 @@
-name: Release Onza VS Code Extension
+name: Release Smoke VS Code Extension
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           VSIX="$(ls -1 *.vsix | head -n 1)"
           gh release create "$TAG" "$VSIX" \
-            --title "Onza VS Code Extension $TAG" \
+            --title "Smoke VS Code Extension $TAG" \
             --generate-notes || gh release upload "$TAG" "$VSIX" --clobber
       - name: Publish to VS Code Marketplace (when VSCE_PAT is configured)
         if: startsWith(github.ref, 'refs/tags/v')

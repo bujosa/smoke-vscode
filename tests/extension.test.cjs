@@ -6,7 +6,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 const root = path.resolve(__dirname, "..");
-const { resolveBinaryPath, buildCompilerEnv } = require("../binary");
+const { resolveBinaryPath, getConfiguredBinary, buildCompilerEnv } = require("../binary");
 const { registerCommands } = require("../commands");
 
 test("manifest, grammar, snippets and language configuration are valid JSON", () => {
@@ -20,20 +20,43 @@ test("manifest, grammar, snippets and language configuration are valid JSON", ()
   );
 
   assert.equal(pkg.main, "./extension.js");
-  assert.ok(pkg.contributes.languages[0].extensions.includes(".oz"));
-  assert.ok(pkg.contributes.languages[0].extensions.includes(".onza"));
+  for (const extension of [".smoke", ".oz", ".onza"]) {
+    assert.ok(pkg.contributes.languages[0].extensions.includes(extension), extension);
+  }
   assert.ok(pkg.contributes.commands.length >= 10);
   assert.equal(grammar.scopeName, "source.aether");
   assert.ok(Object.keys(snippets).length >= 10);
   assert.equal(langCfg.comments.lineComment, "//");
+  assert.deepEqual(
+    pkg.contributes.themes.map((theme) => {
+      const colors = JSON.parse(fs.readFileSync(path.join(root, theme.path), "utf8"));
+      return [theme.label, theme.uiTheme, colors.type];
+    }),
+    [
+      ["Smoke Dark", "vs-dark", "dark"],
+      ["Smoke Light", "vs", "light"],
+    ]
+  );
 });
 
-test("resolveBinaryPath discovers ~/.local/bin/onza even on minimal macOS GUI PATH", () => {
+test("a compiler path saved under the earlier name is still used", () => {
+  const vscode = {
+    workspace: {
+      getConfiguration: (section) => ({
+        inspect: () => (section === "onza" ? { globalValue: "/opt/onza/bin/onza" } : undefined),
+        get: (_, fallback) => fallback,
+      }),
+    },
+  };
+  assert.equal(getConfiguredBinary(vscode), "/opt/onza/bin/onza");
+});
+
+test("resolveBinaryPath discovers ~/.local/bin/smoke even on minimal macOS GUI PATH", () => {
   const mockVscode = {
     workspace: {
       getConfiguration: (section) => ({
         inspect: () => undefined,
-        get: (_, fallback) => (section === "onza" ? "onza" : fallback),
+        get: (_, fallback) => (section === "smoke" ? "smoke" : fallback),
       }),
     },
   };
@@ -43,9 +66,9 @@ test("resolveBinaryPath discovers ~/.local/bin/onza even on minimal macOS GUI PA
       platform: "darwin",
       homeDir: "/Users/dev",
       env: { PATH: "/usr/bin:/bin" },
-      existsSync: (p) => p === "/Users/dev/.local/bin/onza",
+      existsSync: (p) => p === "/Users/dev/.local/bin/smoke",
     }),
-    "/Users/dev/.local/bin/onza"
+    "/Users/dev/.local/bin/smoke"
   );
 
   assert.equal(
@@ -53,9 +76,9 @@ test("resolveBinaryPath discovers ~/.local/bin/onza even on minimal macOS GUI PA
       platform: "darwin",
       homeDir: "/Users/dev",
       env: { PATH: "/opt/custom/bin:/usr/bin" },
-      existsSync: (p) => p === "/opt/custom/bin/onza",
+      existsSync: (p) => p === "/opt/custom/bin/smoke",
     }),
-    "/opt/custom/bin/onza"
+    "/opt/custom/bin/smoke"
   );
 
   const env = buildCompilerEnv(
@@ -86,7 +109,7 @@ test("registerCommands wires every command declared in package.json", () => {
     },
   };
 
-  registerCommands(vscode, { subscriptions: [] }, () => "onza");
+  registerCommands(vscode, { subscriptions: [] }, () => "smoke");
 
   for (const cmd of pkg.contributes.commands) {
     assert.ok(registered.has(cmd.command), `Missing command registration for ${cmd.command}`);
@@ -94,7 +117,7 @@ test("registerCommands wires every command declared in package.json", () => {
 });
 
 test("pack-vsix.sh builds a valid installable VSIX archive", (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "onza-vsix-test-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "smoke-vsix-test-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const out = path.join(dir, "test.vsix");
   execFileSync("bash", [path.join(root, "scripts", "pack-vsix.sh"), out], { cwd: root });
@@ -108,8 +131,10 @@ test("pack-vsix.sh builds a valid installable VSIX archive", (t) => {
     "extension/commands.js",
     "extension/binary.js",
     "extension/snippets.json",
-    "extension/onza.png",
+    "extension/smoke.png",
     "extension/syntaxes/aether.tmLanguage.json",
+    "extension/themes/smoke-dark.json",
+    "extension/themes/smoke-light.json",
   ]) {
     assert.ok(listing.includes(required), `VSIX missing ${required}`);
   }
