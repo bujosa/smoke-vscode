@@ -18,10 +18,12 @@ cp -R \
   "$ROOT_DIR/smoke.png" \
   "$ROOT_DIR/language-configuration.json" \
   "$ROOT_DIR/README.md" \
-  "$ROOT_DIR/LICENSE" \
+  "$ROOT_DIR/CHANGELOG.md" \
   "$ROOT_DIR/syntaxes" \
   "$ROOT_DIR/themes" \
   "$STAGE/extension/"
+
+cp "$ROOT_DIR/LICENSE" "$STAGE/extension/LICENSE.txt"
 
 cat > "$STAGE/[Content_Types].xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
@@ -30,32 +32,12 @@ cat > "$STAGE/[Content_Types].xml" <<'XML'
   <Default Extension=".json" ContentType="application/json" />
   <Default Extension=".js" ContentType="application/javascript" />
   <Default Extension=".md" ContentType="text/markdown" />
+  <Default Extension=".txt" ContentType="text/plain" />
   <Default Extension=".vsixmanifest" ContentType="text/xml" />
 </Types>
 XML
 
-cat > "$STAGE/extension.vsixmanifest" <<XML
-<?xml version="1.0" encoding="utf-8"?>
-<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
-  <Metadata>
-    <Identity Language="en-US" Id="smoke-lang" Version="${VERSION}" Publisher="smoke-lang" />
-    <DisplayName>Smoke · Full-stack language</DisplayName>
-    <Description xml:space="preserve">Zero-dependency syntax highlighting, diagnostics, hover, go-to-definition, completion, document outline, formatting, autofix and two color themes for Smoke (.smoke).</Description>
-    <Categories>Programming Languages,Linters,Formatters,Themes</Categories>
-    <Icon>extension/smoke.png</Icon>
-    <Tags>smoke,oz,full-stack,ai-agent,lsp</Tags>
-  </Metadata>
-  <Installation>
-    <InstallationTarget Id="Microsoft.VisualStudio.Code" />
-  </Installation>
-  <Dependencies />
-  <Assets>
-    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/smoke.png" Addressable="true" />
-    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
-    <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
-  </Assets>
-</PackageManifest>
-XML
+node "$ROOT_DIR/scripts/vsix-manifest.js" > "$STAGE/extension.vsixmanifest"
 
 (cd "$STAGE" && zip -qr extension.vsix "[Content_Types].xml" "extension.vsixmanifest" "extension")
 install -m 644 "$STAGE/extension.vsix" "$OUT_VSIX"
