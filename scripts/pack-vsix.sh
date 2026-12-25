@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Zero-dependency VS Code / Cursor .vsix packager for Onza (0 npm / 0 vsce required)
+# Zero-dependency VS Code / Cursor .vsix packager for Smoke (0 npm / 0 vsce required)
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="$(node -p 'require(process.argv[1]).version' "$ROOT_DIR/package.json")"
-OUT_VSIX="${1:-$ROOT_DIR/onza-vscode-${VERSION}.vsix}"
+OUT_VSIX="${1:-$ROOT_DIR/smoke-vscode-${VERSION}.vsix}"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
@@ -15,16 +15,17 @@ cp -R \
   "$ROOT_DIR/commands.js" \
   "$ROOT_DIR/binary.js" \
   "$ROOT_DIR/snippets.json" \
-  "$ROOT_DIR/onza.png" \
+  "$ROOT_DIR/smoke.png" \
   "$ROOT_DIR/language-configuration.json" \
   "$ROOT_DIR/README.md" \
   "$ROOT_DIR/LICENSE" \
   "$ROOT_DIR/syntaxes" \
+  "$ROOT_DIR/themes" \
   "$STAGE/extension/"
 
 cat > "$STAGE/[Content_Types].xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
-<Types xmlns="http://schemas.microsoft.com/developer/vsx-schema/2006/content-types">
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension=".png" ContentType="image/png" />
   <Default Extension=".json" ContentType="application/json" />
   <Default Extension=".js" ContentType="application/javascript" />
@@ -37,19 +38,19 @@ cat > "$STAGE/extension.vsixmanifest" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
   <Metadata>
-    <Identity Language="en-US" Id="onza-lang" Version="${VERSION}" Publisher="onza-lang" />
-    <DisplayName>Onza · Full-stack language</DisplayName>
-    <Description xml:space="preserve">Zero-dependency syntax highlighting, diagnostics, hover, go-to-definition, completion, document outline, formatting, and autofix for Onza (.oz, .onza).</Description>
-    <Categories>Programming Languages,Linters,Formatters</Categories>
-    <Icon>extension/onza.png</Icon>
-    <Tags>onza,oz,full-stack,ai-agent,lsp</Tags>
+    <Identity Language="en-US" Id="smoke-lang" Version="${VERSION}" Publisher="smoke-lang" />
+    <DisplayName>Smoke · Full-stack language</DisplayName>
+    <Description xml:space="preserve">Zero-dependency syntax highlighting, diagnostics, hover, go-to-definition, completion, document outline, formatting, autofix and two color themes for Smoke (.smoke).</Description>
+    <Categories>Programming Languages,Linters,Formatters,Themes</Categories>
+    <Icon>extension/smoke.png</Icon>
+    <Tags>smoke,oz,full-stack,ai-agent,lsp</Tags>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Code" />
   </Installation>
   <Dependencies />
   <Assets>
-    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/onza.png" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/smoke.png" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
   </Assets>
@@ -59,5 +60,4 @@ XML
 (cd "$STAGE" && zip -qr extension.vsix "[Content_Types].xml" "extension.vsixmanifest" "extension")
 install -m 644 "$STAGE/extension.vsix" "$OUT_VSIX"
 echo "Packed installable VSIX -> $OUT_VSIX ($(du -h "$OUT_VSIX" | awk '{print $1}'))"
-echo "Install in VS Code: code --install-extension \"$OUT_VSIX\" --force"
-echo "Install in Cursor:  cursor --install-extension \"$OUT_VSIX\" --force"
+echo "Install in VS Code / Cursor: code --install-extension \"$OUT_VSIX\""
