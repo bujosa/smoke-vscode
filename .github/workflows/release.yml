@@ -3,54 +3,81 @@ name: Release Smoke VS Code Extension
 on:
   push:
     tags: ["v*"]
+  # Run it on a tag to publish a version that is already on GitHub.
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify extension
+      - name: Verify the extension
         run: |
+          test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
           node --check binary.js
           node --check commands.js
           node --check extension.js
           node --test tests/extension.test.cjs
-      - name: Build VSIX
+      - name: Build the package
         run: bash scripts/pack-vsix.sh
-      - name: Create GitHub Release with VSIX
-        if: startsWith(github.ref, 'refs/tags/v')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: "*.vsix"
+          if-no-files-found: error
+      - name: Create the GitHub release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          VSIX="$(ls -1 *.vsix | head -n 1)"
-          gh release create "$TAG" "$VSIX" \
-            --title "Smoke VS Code Extension $TAG" \
-            --generate-notes || gh release upload "$TAG" "$VSIX" --clobber
-      - name: Publish to VS Code Marketplace (when VSCE_PAT is configured)
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          if [ -n "$VSCE_PAT" ]; then
-            npx --yes @vscode/vsce publish --packagePath *.vsix -p "$VSCE_PAT"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "The release is already on GitHub."
           else
-            echo "VSCE_PAT not configured; skipping VS Code Marketplace publish."
+            gh release create "$GITHUB_REF_NAME" ./*.vsix \
+              --title "Smoke VS Code Extension $GITHUB_REF_NAME" \
+              --generate-notes
           fi
-      - name: Publish to Open VSX (when OVSX_PAT is configured)
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
+
+  # No token is stored. The Marketplace trusts this file through a policy of the publisher:
+  # https://marketplace.visualstudio.com/manage, Trusted Publishing.
+  marketplace:
+    needs: release
+    if: vars.PUBLISH_MARKETPLACE == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --skip-duplicate --packagePath ./*.vsix
+
+  # The first version needs the OVSX_PAT secret. After that, add this file as a trusted publisher in
+  # https://open-vsx.org/user-settings/trusted-publishers and delete the secret.
+  open-vsx:
+    needs: release
+    if: vars.PUBLISH_OPEN_VSX == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+      - env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: |
-          if [ -n "$OVSX_PAT" ]; then
-            npx --yes ovsx publish *.vsix -p "$OVSX_PAT"
-          else
-            echo "OVSX_PAT not configured; skipping Open VSX publish."
-          fi
+        run: npx --yes ovsx@1.5.0 publish --skip-duplicate ./*.vsix

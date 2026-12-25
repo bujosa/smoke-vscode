@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.10.1] - 2026-12-25
+- The package describes the extension completely, so editors show its changelog, license, links and the version of VS Code it needs.
+
 ## [1.10.0] - 2026-12-25
 - Onza is now **Smoke**. The extension id is `smoke-lang.smoke-lang`: remove `onza-lang.onza-lang` before you install this one.
 - Commands and settings are now `smoke.*`. The compiler path in `onza.binaryPath` is still read, and `.oz` and `.onza` files still open.

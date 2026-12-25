@@ -127,6 +127,9 @@ test("pack-vsix.sh builds a valid installable VSIX archive", (t) => {
     "[Content_Types].xml",
     "extension.vsixmanifest",
     "extension/package.json",
+    "extension/README.md",
+    "extension/CHANGELOG.md",
+    "extension/LICENSE.txt",
     "extension/extension.js",
     "extension/commands.js",
     "extension/binary.js",
@@ -137,5 +140,13 @@ test("pack-vsix.sh builds a valid installable VSIX archive", (t) => {
     "extension/themes/smoke-light.json",
   ]) {
     assert.ok(listing.includes(required), `VSIX missing ${required}`);
+  }
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const manifest = execFileSync("unzip", ["-p", out, "extension.vsixmanifest"], { encoding: "utf8" });
+  assert.ok(manifest.includes(`Id="${pkg.name}" Version="${pkg.version}" Publisher="${pkg.publisher}"`));
+  assert.ok(manifest.includes(`Id="Microsoft.VisualStudio.Code.Engine" Value="${pkg.engines.vscode}"`));
+  for (const [, file] of manifest.matchAll(/<Asset [^>]*Path="([^"]+)"/g)) {
+    assert.ok(listing.split("\n").includes(file), `the manifest names ${file}, which is not in the package`);
   }
 });

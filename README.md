@@ -1,6 +1,8 @@
 # Smoke for VS Code & Cursor
 
-Language support for **Smoke** (`.smoke`): a language server client, project commands, highlighting, snippets and two color themes, with no npm dependencies.
+Language support for [**Smoke**](https://bujosa.github.io/smoke/), one language for the server, the page and the phone. A language server client, project commands, highlighting, snippets and two color themes, with no npm dependencies.
+
+![A Smoke program in the two color themes, Smoke Dark and Smoke Light](https://raw.githubusercontent.com/bujosa/smoke-vscode/main/images/themes.png)
 
 ## Features
 
@@ -12,14 +14,13 @@ Language support for **Smoke** (`.smoke`): a language server client, project com
 
 ## Install
 
-1. Install the compiler by following the [Smoke README](https://github.com/bujosa/smoke#readme).
-2. Download the `.vsix` file from [Releases](https://github.com/bujosa/smoke-vscode/releases) and install it:
+1. Install the compiler. On Windows, [download it](https://github.com/bujosa/smoke/releases/latest).
 
    ```sh
-   code --install-extension smoke-vscode-1.10.0.vsix --force
-   # Cursor
-   cursor --install-extension smoke-vscode-1.10.0.vsix --force
+   curl -fsSL https://raw.githubusercontent.com/bujosa/smoke/main/install.sh | bash
    ```
+
+2. Install the extension. In VS Code, open **Extensions** and search for `smoke-lang`. In an editor that does not find it, download the `.vsix` file from [Releases](https://github.com/bujosa/smoke-vscode/releases) and choose **Install from VSIX…** in the menu of the Extensions view.
 
 To use a color theme, run **Preferences: Color Theme** and choose `Smoke Dark` or `Smoke Light`.
 
@@ -49,4 +50,4 @@ The sources come from `editors/vscode` in the [Smoke repository](https://github.
 ## Links
 
 - Compiler and language: [github.com/bujosa/smoke](https://github.com/bujosa/smoke)
-- Documentation: [github.com/bujosa/smoke-docs](https://github.com/bujosa/smoke-docs)
+- Documentation: [bujosa.github.io/smoke-docs](https://bujosa.github.io/smoke-docs/)
